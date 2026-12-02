@@ -23,6 +23,7 @@ crates/heif-imageio    HEIC through ImageIO on macOS. Holds `unsafe`
 crates/heif-wic        HEIC through WIC on Windows. Holds `unsafe`
 crates/sqzer-codecs-agpl  reserved, empty, AGPL. Never a dependency of anything here
 docs/adr               decisions. Add a new numbered file, never edit an accepted one.
+docs/measurements      measurements an ADR's action item asks for after it is accepted, linked from that item
 tests/fixtures         small test images, whole folder under 2 MB
 ```
 
