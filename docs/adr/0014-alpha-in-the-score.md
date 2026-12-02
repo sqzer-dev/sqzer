@@ -17,7 +17,7 @@
 fn linear(img: &Image) -> LinearRgbImage
 ```
 
-`Reference`, which the target search scores every trial against, and `Ssimulacra2::score` both go through it. So the search on an image with alpha sees the colour channels alone. That fails two ways, and ADR-0013 section 1 measured both on 123 images with alpha, palette PNG, scored again as libjxl's `ssimulacra2` tool scores an image with alpha (below):
+`Reference`, which the target search scores every trial against, and `Ssimulacra2::score` both go through it. So the search on an image with alpha sees the colour channels alone. That fails two ways, and ADR-0013 item 4 measured both on 123 images with alpha (`docs/measurements/palette-search-with-alpha.md`), palette PNG, scored again as libjxl's `ssimulacra2` tool scores an image with alpha (below):
 
 ```text
 # target 70, dither 100: picks reported as reaching, then the median visible score minus the target
@@ -63,7 +63,7 @@ ComputeSSIMULACRA2(io1->Main(), io2->Main(), 0.9f)
 printf("%.8f\n", std::min(msssim0.Score(), msssim1.Score()));
 ```
 
-`AlphaBlend` in `tools/ssimulacra2.cc` blends each image that has alpha over the background in its own sample encoding, before the transform to linear light. That is the `visible` score of ADR-0013 section 1. Scored that way the palette search reaches every image the grid says it can, within a few percent of the fewest colours, as on the opaque corpus.
+`AlphaBlend` in `tools/ssimulacra2.cc` blends each image that has alpha over the background in its own sample encoding, before the transform to linear light. That is the `visible` score of `docs/measurements/palette-search-with-alpha.md`. Scored that way the palette search reaches every image the grid says it can, within a few percent of the fewest colours, as on the opaque corpus.
 
 The cost, from the same scratch crate. One score of a 512 x 512 image takes about 22 ms on this machine, its reference about the same; a palette trial takes about 200 ms to encode and an AVIF trial longer. Memory, the peak over a 24 megapixel RGBA image held as samples:
 
@@ -127,7 +127,7 @@ The CLI reserves before it decodes (ADR-0008), from a probe that knows the forma
 
 **Keep dropping alpha, and zero the colour under clear pixels of both images before scoring.** Fixes the colour nobody sees, which is the cheaper half. Rejected: the score stays blind to alpha itself, and alpha is where an edge and a shadow are.
 
-**One background, mid grey.** ADR-0012 scored over mid grey, and one score costs half of two. Measured with the palette search of ADR-0013 section 1 scored over 0.5 in place of the pair, at target 70 and dither 100, against the pair:
+**One background, mid grey.** ADR-0012 scored over mid grey, and one score costs half of two. Measured with the palette search of `docs/measurements/palette-search-with-alpha.md` scored over 0.5 in place of the pair, at target 70 and dither 100, against the pair:
 
 ```text
 logo, soft shadow      7/7 reported    6 miss    median -7.5     worst -17.9
@@ -154,7 +154,7 @@ Rejected: it fixes the colour under clear pixels and still misses most logos and
 
 - `CHANGELOG.md` gets the change under Bug Fixes, scoped to `metrics`: a search on an image with alpha now scores what is visible.
 - ADR-0008's search constant splits by input format, per D4. Its action item 3 already calls for a re-measure when the search's working set changes.
-- The tables of ADR-0013 section 1 headed `as shipped` describe the search before this record.
+- The rows of `docs/measurements/palette-search-with-alpha.md` headed `as shipped` describe the search before this record.
 - `crates/sqzer-wasm` and the page on `sqzer.dev` need nothing: the package scores through the same `Reference`, and the page shows what it reports.
 
 ## 6. Action items
@@ -163,7 +163,7 @@ Rejected: it fixes the colour under clear pixels and still misses most logos and
 2. [ ] Search tests through the real encoders: the palette search keeps the shadow of a synthetic logo and picks more colours than with alpha dropped; the AVIF search on a faded image whose clear pixels carry colour reaches the target under quality 100.
 3. [ ] D4 in `crates/sqzer-cli/src/budget.rs`, measured as ADR-0008 measured, with its test.
 4. [ ] `CHANGELOG.md`, the rustdoc of D2.
-5. [ ] ADR-0013 item 4's measurement again with this in place, its result in this item: the shipped search should read as the `visible` rows of ADR-0013 section 1.
+5. [ ] ADR-0013 item 4's measurement again with this in place, its result in this item: the shipped search should read as the `visible` rows of `docs/measurements/palette-search-with-alpha.md`.
 
 ---
 
@@ -171,5 +171,5 @@ Rejected: it fixes the colour under clear pixels and still misses most logos and
 
 - [libjxl `tools/ssimulacra2_main.cc`](https://github.com/libjxl/libjxl/blob/main/tools/ssimulacra2_main.cc): the two backgrounds and the minimum
 - [libjxl `tools/ssimulacra2.cc`](https://github.com/libjxl/libjxl/blob/main/tools/ssimulacra2.cc): `AlphaBlend`, before the transform to linear light
-- ADR-0013 section 1, "Images with alpha, logos and icons": the images and the palette measurement
+- [`docs/measurements/palette-search-with-alpha.md`](../measurements/palette-search-with-alpha.md), ADR-0013 item 4: the images and the palette measurement
 - [`ravif` `AlphaColorMode`](https://docs.rs/ravif/latest/ravif/enum.AlphaColorMode.html): `UnassociatedClean` rewrites the colour of clear pixels
