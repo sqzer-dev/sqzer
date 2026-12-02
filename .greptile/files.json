@@ -67,6 +67,11 @@
       "path": "docs/adr/0013-palette-size-search.md",
       "description": "png:colors=auto: the target search moves along the palette size, 2 to 256, at the geometric midpoint, png:dither fixed; Encoder::palette_search, the Axis of the search and the value of a trial; colors in the records; target left out where nothing was searched and nothing is exact",
       "scope": ["crates/sqzer-codecs/src/oxipng.rs", "crates/sqzer-core/src/codec.rs", "crates/sqzer-metrics/src/search.rs", "crates/sqzer/src/lib.rs", "crates/sqzer-cli/src/report.rs", "crates/sqzer-cli/src/job.rs", "crates/sqzer-cli/src/config.rs", "crates/sqzer-wasm/src/**"]
+    },
+    {
+      "path": "docs/adr/0014-alpha-in-the-score.md",
+      "description": "How an image with alpha is scored: blended over 0.1 and 0.9 in its own sample encoding, the lower of the two scores, as libjxl's ssimulacra2 tool does; an opaque image unchanged bit for bit; every score and search follows; the memory budget reserves a second reference by input format",
+      "scope": ["crates/sqzer-metrics/src/ssimulacra2.rs", "crates/sqzer-metrics/src/search.rs", "crates/sqzer/src/lib.rs", "crates/sqzer-cli/src/budget.rs"]
     }
   ]
 }
